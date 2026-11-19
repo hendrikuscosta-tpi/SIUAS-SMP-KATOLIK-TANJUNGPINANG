@@ -1,7 +1,7 @@
 import secrets
 from datetime import datetime, timedelta
 from flask import Flask, request, jsonify
-from models import db, Siswa, Ujian, Sesi
+from models import db, Siswa, Ujian, Sesi, Soal, Opsi, Jawaban
 
 app = Flask(__name__)
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///ujian.db"
@@ -28,6 +28,16 @@ def sesi_dari_header():
     kode = header[7:].strip()
     return Sesi.query.filter_by(kode=kode).first()
 
+def sesi_aktif():
+    """Kembalikan (sesi, None) kalau sesi boleh dipakai, atau (None, respons_error)."""
+    sesi = sesi_dari_header()
+    if sesi is None:
+        return None, (jsonify(sukses=False, pesan="Sesi tidak valid, silakan login ulang"), 401)
+    if sesi.selesai:
+        return None, (jsonify(sukses=False, pesan="Ujian sudah diselesaikan"), 403)
+    if hitung_sisa_detik(sesi) == 0:
+        return None, (jsonify(sukses=False, pesan="Waktu ujian sudah habis"), 403)
+    return sesi, None
 
 @app.route("/")
 def beranda():
@@ -94,6 +104,69 @@ def status():
         sisa_detik=hitung_sisa_detik(sesi),
     )
 
+@app.route("/api/soal")
+def ambil_soal():
+    sesi, error = sesi_aktif()
+    if error:
+        return error
+
+    daftar_soal = []
+    for soal in sesi.ujian.soal:
+        daftar_soal.append({
+            "id": soal.id,
+            "nomor": soal.nomor,
+            "jenis": soal.jenis,
+            "teks": soal.teks,
+            "gambar": soal.gambar,
+            # PENTING: kolom "benar" sengaja tidak dikirim ke siswa
+            "opsi": [{"id": o.id, "teks": o.teks} for o in soal.opsi],
+        })
+
+    # Jawaban yang sudah tersimpan, supaya bisa dilanjutkan kalau login ulang
+    tersimpan = {
+        j.soal_id: j.opsi_id
+        for j in Jawaban.query.filter_by(siswa_id=sesi.siswa_id, ujian_id=sesi.ujian_id)
+    }
+    return jsonify(
+        sukses=True,
+        sisa_detik=hitung_sisa_detik(sesi),
+        soal=daftar_soal,
+        jawaban=tersimpan,
+    )
+
+
+@app.route("/api/jawaban", methods=["POST"])
+def simpan_jawaban():
+    sesi, error = sesi_aktif()
+    if error:
+        return error
+
+    data = request.get_json(silent=True) or {}
+    soal_id = data.get("soal_id")
+    opsi_id = data.get("opsi_id")
+
+    soal = db.session.get(Soal, soal_id) if isinstance(soal_id, int) else None
+    if soal is None or soal.ujian_id != sesi.ujian_id:
+        return jsonify(sukses=False, pesan="Soal tidak ditemukan"), 404
+    if soal.jenis == "uraian":
+        return jsonify(sukses=False, pesan="Soal uraian dijawab di kertas"), 400
+
+    opsi = db.session.get(Opsi, opsi_id) if isinstance(opsi_id, int) else None
+    if opsi is None or opsi.soal_id != soal.id:
+        return jsonify(sukses=False, pesan="Pilihan tidak valid"), 400
+
+    jawaban = Jawaban.query.filter_by(siswa_id=sesi.siswa_id, soal_id=soal.id).first()
+    if jawaban is None:
+        jawaban = Jawaban(
+            siswa_id=sesi.siswa_id, ujian_id=sesi.ujian_id, soal_id=soal.id, opsi_id=opsi.id
+        )
+        db.session.add(jawaban)
+    else:
+        # Siswa boleh mengganti jawabannya
+        jawaban.opsi_id = opsi.id
+        jawaban.waktu = datetime.now()
+    db.session.commit()
+    return jsonify(sukses=True)
 
 if __name__ == "__main__":
     app.run(debug=True)

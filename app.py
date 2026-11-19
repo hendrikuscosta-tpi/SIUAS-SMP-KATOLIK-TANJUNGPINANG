@@ -168,5 +168,14 @@ def simpan_jawaban():
     db.session.commit()
     return jsonify(sukses=True)
 
+@app.route("/api/selesai", methods=["POST"])
+def selesai_ujian():
+    sesi = sesi_dari_header()
+    if sesi is None:
+        return jsonify(sukses=False, pesan="Sesi tidak valid, silakan login ulang"), 401
+    sesi.selesai = True
+    db.session.commit()
+    return jsonify(sukses=True, pesan="Jawabanmu sudah dikirim. Terima kasih!")
+
 if __name__ == "__main__":
     app.run(debug=True)

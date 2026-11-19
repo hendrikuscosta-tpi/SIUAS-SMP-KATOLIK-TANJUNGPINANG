@@ -75,3 +75,17 @@ class Pelanggaran(db.Model):
     ujian_id = db.Column(db.Integer, db.ForeignKey("ujian.id"), nullable=False)
     jenis = db.Column(db.String(50), nullable=False)  # contoh: "keluar_aplikasi"
     waktu = db.Column(db.DateTime, default=datetime.now)
+
+class Sesi(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    siswa_id = db.Column(db.Integer, db.ForeignKey("siswa.id"), nullable=False)
+    ujian_id = db.Column(db.Integer, db.ForeignKey("ujian.id"), nullable=False)
+    kode = db.Column(db.String(64), unique=True, nullable=False)
+    waktu_mulai = db.Column(db.DateTime, nullable=False, default=datetime.now)
+    selesai = db.Column(db.Boolean, nullable=False, default=False)
+
+    siswa = db.relationship("Siswa")
+    ujian = db.relationship("Ujian")
+
+    # Satu siswa hanya boleh punya satu sesi per ujian
+    __table_args__ = (db.UniqueConstraint("siswa_id", "ujian_id"),)

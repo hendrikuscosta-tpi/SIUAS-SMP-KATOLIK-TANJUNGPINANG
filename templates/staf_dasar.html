@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block judul %}Admin{% endblock %}</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="atas">
+  <main class="kartu lebar">
+    <div class="bar-atas">
+      <span class="nama">{{ session["nama"] }} ({{ session["peran"] }})</span>
+      <form method="post" action="{{ url_for('staf.keluar') }}">
+        <button type="submit" class="sekunder kecil">Keluar</button>
+      </form>
+    </div>
+
+    <nav class="menu">
+      <a href="{{ url_for('staf.beranda') }}">Beranda</a>
+      {% if session["peran"] == "admin" %}
+        <a href="{{ url_for('staf.daftar_mapel') }}">Mapel</a>
+      {% endif %}
+    </nav>
+
+    {% for kategori, pesan in get_flashed_messages(with_categories=true) %}
+      <p class="notif {{ kategori }}">{{ pesan }}</p>
+    {% endfor %}
+
+    {% block isi %}{% endblock %}
+  </main>
+</body>
+</html>

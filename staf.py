@@ -1,7 +1,7 @@
 from functools import wraps
-from flask import Blueprint, render_template, request, redirect, url_for, session
+from flask import Blueprint, render_template, request, redirect, url_for, session, flash
 from werkzeug.security import check_password_hash
-from models import Pengguna
+from models import db, Pengguna, Mapel, Ujian
 
 staf = Blueprint("staf", __name__)
 
@@ -57,3 +57,39 @@ def beranda():
 @harus_peran("admin")
 def uji_admin():
     return "Halaman khusus admin."
+
+@staf.route("/staf/mapel")
+@harus_peran("admin")
+def daftar_mapel():
+    semua = Mapel.query.order_by(Mapel.nama).all()
+    return render_template("staf_mapel.html", semua=semua)
+
+
+@staf.route("/staf/mapel/tambah", methods=["POST"])
+@harus_peran("admin")
+def tambah_mapel():
+    nama = request.form.get("nama", "").strip()
+    if not nama:
+        flash("Nama mapel wajib diisi.", "galat")
+    elif Mapel.query.filter(db.func.lower(Mapel.nama) == nama.lower()).first():
+        flash("Mapel itu sudah ada.", "galat")
+    else:
+        db.session.add(Mapel(nama=nama))
+        db.session.commit()
+        flash("Mapel " + nama + " ditambahkan.", "sukses")
+    return redirect(url_for("staf.daftar_mapel"))
+
+
+@staf.route("/staf/mapel/<int:mapel_id>/hapus", methods=["POST"])
+@harus_peran("admin")
+def hapus_mapel(mapel_id):
+    mapel = db.session.get(Mapel, mapel_id)
+    if mapel is None:
+        flash("Mapel tidak ditemukan.", "galat")
+    elif Ujian.query.filter_by(mapel_id=mapel.id).first():
+        flash("Mapel tidak bisa dihapus karena sudah dipakai di ujian.", "galat")
+    else:
+        db.session.delete(mapel)
+        db.session.commit()
+        flash("Mapel dihapus.", "sukses")
+    return redirect(url_for("staf.daftar_mapel"))

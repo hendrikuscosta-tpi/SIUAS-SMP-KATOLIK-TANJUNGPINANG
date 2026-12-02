@@ -112,3 +112,28 @@ button.selesai { background: #16a34a; margin-top: 16px; }
 }
 
 button.kecil { width: auto; margin-top: 0; padding: 8px 16px; }
+
+body.atas { align-items: flex-start; }
+
+.menu {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e4e7eb;
+}
+.menu a { color: #2563eb; font-weight: 600; text-decoration: none; }
+
+.notif { padding: 10px 12px; border-radius: 8px; margin: 0 0 12px; }
+.notif.sukses { background: #d1fae5; color: #065f46; }
+.notif.galat { background: #fde2e2; color: #9b1c1c; }
+
+.tabel { width: 100%; border-collapse: collapse; margin-top: 12px; }
+.tabel th, .tabel td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #e4e7eb; }
+.tabel form { margin: 0; }
+
+button.bahaya { color: #c0392b; background: #fff; border: 1px solid #c0392b; }
+
+.baris-form { display: flex; gap: 8px; align-items: flex-end; }
+.baris-form > div { flex: 1; }
+.baris-form button { width: auto; margin-top: 0; padding: 12px 20px; }

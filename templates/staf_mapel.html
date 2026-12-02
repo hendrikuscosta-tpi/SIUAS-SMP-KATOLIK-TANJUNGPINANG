@@ -1,0 +1,30 @@
+{% extends "staf_dasar.html" %}
+{% block judul %}Mapel{% endblock %}
+{% block isi %}
+  <h1>Mata Pelajaran</h1>
+
+  <form method="post" action="{{ url_for('staf.tambah_mapel') }}" class="baris-form">
+    <div>
+      <label for="nama">Nama mapel baru</label>
+      <input id="nama" name="nama" type="text" autocomplete="off">
+    </div>
+    <button type="submit">Tambah</button>
+  </form>
+
+  <table class="tabel">
+    <tr><th>Nama</th><th></th></tr>
+    {% for m in semua %}
+    <tr>
+      <td>{{ m.nama }}</td>
+      <td>
+        <form method="post" action="{{ url_for('staf.hapus_mapel', mapel_id=m.id) }}"
+              onsubmit="return confirm('Hapus mapel ini?');">
+          <button type="submit" class="bahaya kecil">Hapus</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="2">Belum ada mapel.</td></tr>
+    {% endfor %}
+  </table>
+{% endblock %}

@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body class="atas">
-  <main class="kartu lebar">
+    <main class="kartu penuh">
     <div class="bar-atas">
       <span class="nama">{{ session["nama"] }} ({{ session["peran"] }})</span>
       <form method="post" action="{{ url_for('staf.keluar') }}">
@@ -20,6 +20,7 @@
       <a href="{{ url_for('staf.beranda') }}">Beranda</a>
       {% if session["peran"] == "admin" %}
         <a href="{{ url_for('staf.daftar_mapel') }}">Mapel</a>
+        <a href="{{ url_for('staf.daftar_siswa') }}">Siswa</a>
       {% endif %}
     </nav>
 

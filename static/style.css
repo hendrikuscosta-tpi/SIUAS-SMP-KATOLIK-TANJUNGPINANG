@@ -137,3 +137,38 @@ button.bahaya { color: #c0392b; background: #fff; border: 1px solid #c0392b; }
 .baris-form { display: flex; gap: 8px; align-items: flex-end; }
 .baris-form > div { flex: 1; }
 .baris-form button { width: auto; margin-top: 0; padding: 12px 20px; }
+
+h2 { font-size: 1.1rem; margin: 24px 0 8px; }
+
+select {
+  width: 100%;
+  padding: 12px;
+  font-size: 1rem;
+  background: #fff;
+  border: 1px solid #cbd2d9;
+  border-radius: 8px;
+}
+
+.kartu.penuh { max-width: 1200px; }
+
+.dua-kolom { display: grid; grid-template-columns: 1fr; gap: 24px; }
+.dua-kolom > div { min-width: 0; }
+.dua-kolom h2:first-child { margin-top: 0; }
+@media (min-width: 900px) {
+  .dua-kolom { grid-template-columns: 320px 1fr; align-items: start; }
+}
+
+.gulir-x { overflow-x: auto; }
+
+.menu { flex-wrap: wrap; }
+.baris-form { flex-wrap: wrap; }
+.baris-form > div { min-width: 140px; }
+
+.halaman {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 12px;
+}
+.halaman a { color: #2563eb; font-weight: 600; text-decoration: none; }

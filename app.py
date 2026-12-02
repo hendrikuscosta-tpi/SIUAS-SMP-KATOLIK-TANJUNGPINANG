@@ -9,6 +9,7 @@ app = Flask(__name__)
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///ujian.db"
 app.secret_key = os.environ.get("SECRET_KEY", "kunci-sementara-ganti-nanti")
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024  # maksimal 2 MB
 app.register_blueprint(staf)
 
 db.init_app(app)

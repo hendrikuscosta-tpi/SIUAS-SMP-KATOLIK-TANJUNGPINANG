@@ -1,0 +1,86 @@
+{% extends "staf_dasar.html" %}
+{% block judul %}Siswa{% endblock %}
+{% block isi %}
+  <h1>Data Siswa</h1>
+
+  <div class="dua-kolom">
+
+    <div>
+      <h2>Tambah satu siswa</h2>
+      <form method="post" action="{{ url_for('staf.tambah_siswa') }}">
+        <label for="nis">NIS</label>
+        <input id="nis" name="nis" type="text" autocomplete="off">
+        <label for="nama">Nama</label>
+        <input id="nama" name="nama" type="text" autocomplete="off">
+        <label for="kelas">Kelas (contoh: 7A)</label>
+        <input id="kelas" name="kelas" type="text" autocomplete="off">
+        <button type="submit">Tambah</button>
+      </form>
+
+      <h2>Impor dari Excel</h2>
+      <p class="sub">
+        File .xlsx dengan kolom A = NIS, B = Nama, C = Kelas, dan baris 1 sebagai judul.
+        Format kolom NIS sebagai Teks supaya angka 0 di depan tidak hilang.
+      </p>
+      <form method="post" action="{{ url_for('staf.impor_siswa') }}" enctype="multipart/form-data">
+        <input type="file" name="berkas" accept=".xlsx">
+        <button type="submit">Impor</button>
+      </form>
+    </div>
+
+    <div>
+      <h2>Daftar siswa ({{ hasil.total }}{% if hasil.total != total %} dari {{ total }}{% endif %})</h2>
+
+      <form method="get" class="baris-form">
+        <div>
+          <label for="filter-kelas">Kelas</label>
+          <select id="filter-kelas" name="kelas">
+            <option value="">Semua kelas</option>
+            {% for k in daftar_kelas %}
+              <option value="{{ k }}" {% if k == kelas_dipilih %}selected{% endif %}>{{ k }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="cari">Cari nama atau NIS</label>
+          <input id="cari" name="cari" type="text" value="{{ cari }}" autocomplete="off">
+        </div>
+        <button type="submit" class="sekunder">Cari</button>
+      </form>
+
+      <div class="gulir-x">
+        <table class="tabel">
+          <tr><th>NIS</th><th>Nama</th><th>Kelas</th><th></th></tr>
+          {% for s in hasil.items %}
+          <tr>
+            <td>{{ s.nis }}</td>
+            <td>{{ s.nama }}</td>
+            <td>{{ s.kelas }}</td>
+            <td>
+              <form method="post" action="{{ url_for('staf.hapus_siswa', siswa_id=s.id) }}"
+                    onsubmit="return confirm('Hapus siswa ini?');">
+                <button type="submit" class="bahaya kecil">Hapus</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4">Tidak ada siswa yang cocok.</td></tr>
+          {% endfor %}
+        </table>
+      </div>
+
+      {% if hasil.pages > 1 %}
+      <div class="halaman">
+        {% if hasil.has_prev %}
+          <a href="{{ url_for('staf.daftar_siswa', halaman=hasil.prev_num, kelas=kelas_dipilih, cari=cari) }}">&laquo; Sebelumnya</a>
+        {% else %}<span></span>{% endif %}
+        <span>Halaman {{ hasil.page }} dari {{ hasil.pages }}</span>
+        {% if hasil.has_next %}
+          <a href="{{ url_for('staf.daftar_siswa', halaman=hasil.next_num, kelas=kelas_dipilih, cari=cari) }}">Berikutnya &raquo;</a>
+        {% else %}<span></span>{% endif %}
+      </div>
+      {% endif %}
+    </div>
+
+  </div>
+{% endblock %}

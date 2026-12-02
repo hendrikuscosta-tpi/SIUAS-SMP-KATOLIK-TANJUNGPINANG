@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Beranda</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="kartu lebar">
+    <div class="bar-atas">
+      <span class="nama">{{ session["nama"] }} ({{ session["peran"] }})</span>
+      <form method="post" action="{{ url_for('staf.keluar') }}">
+        <button type="submit" class="sekunder kecil">Keluar</button>
+      </form>
+    </div>
+
+    <h1>Beranda</h1>
+    {% if session["peran"] == "admin" %}
+      <p>Menu admin akan muncul di sini: siswa, mapel, guru, dan ujian.</p>
+    {% else %}
+      <p>Menu guru akan muncul di sini: soal ujian.</p>
+    {% endif %}
+  </main>
+</body>
+</html>

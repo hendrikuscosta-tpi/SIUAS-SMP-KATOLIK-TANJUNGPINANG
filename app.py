@@ -2,9 +2,14 @@ import secrets
 from datetime import datetime, timedelta
 from flask import Flask, request, jsonify, render_template
 from models import db, Siswa, Ujian, Sesi, Soal, Opsi, Jawaban
+import os
+from staf import staf
 
 app = Flask(__name__)
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///ujian.db"
+app.secret_key = os.environ.get("SECRET_KEY", "kunci-sementara-ganti-nanti")
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.register_blueprint(staf)
 
 db.init_app(app)
 
@@ -185,6 +190,6 @@ def selesai_ujian():
 @app.route("/terima-kasih")
 def halaman_terima_kasih():
     return render_template("terima_kasih.html")
-    
+
 if __name__ == "__main__":
     app.run(debug=True)

@@ -172,3 +172,6 @@ select {
   margin-top: 12px;
 }
 .halaman a { color: #2563eb; font-weight: 600; text-decoration: none; }
+
+.tabel input { padding: 8px; min-width: 140px; }
+.form-sempit { max-width: 400px; }

@@ -1,6 +1,6 @@
 from functools import wraps
 from flask import Blueprint, render_template, request, redirect, url_for, session, flash
-from werkzeug.security import check_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 from openpyxl import load_workbook
 from sqlalchemy import or_
 from models import db, Pengguna, Mapel, Ujian, Siswa, Sesi
@@ -209,3 +209,98 @@ def impor_siswa():
         ringkas = "; ".join(dilewati[:10]) + (" ..." if len(dilewati) > 10 else "")
         flash("Dilewati: " + ringkas, "galat")
     return redirect(url_for("staf.daftar_siswa"))
+
+@staf.route("/staf/guru")
+@harus_peran("admin")
+def daftar_guru():
+    semua = Pengguna.query.filter_by(peran="guru").order_by(Pengguna.nama).all()
+    jumlah_ujian = {
+        guru_id: jumlah
+        for guru_id, jumlah in db.session.query(Ujian.guru_id, db.func.count(Ujian.id)).group_by(Ujian.guru_id)
+    }
+    return render_template("staf_guru.html", semua=semua, jumlah_ujian=jumlah_ujian)
+
+
+@staf.route("/staf/guru/tambah", methods=["POST"])
+@harus_peran("admin")
+def tambah_guru():
+    nama = request.form.get("nama", "").strip()
+    username = request.form.get("username", "").strip().lower()
+    password = request.form.get("password", "")
+
+    if not nama or not username or not password:
+        flash("Nama, username, dan password wajib diisi.", "galat")
+    elif not username.isalnum():
+        flash("Username hanya boleh huruf dan angka, tanpa spasi.", "galat")
+    elif len(password) < 8:
+        flash("Password minimal 8 karakter.", "galat")
+    elif Pengguna.query.filter_by(username=username).first():
+        flash("Username " + username + " sudah dipakai.", "galat")
+    else:
+        db.session.add(Pengguna(
+            nama=nama,
+            username=username,
+            password_hash=generate_password_hash(password),
+            peran="guru",
+        ))
+        db.session.commit()
+        flash("Akun guru " + nama + " dibuat.", "sukses")
+    return redirect(url_for("staf.daftar_guru"))
+
+
+@staf.route("/staf/guru/<int:guru_id>/password", methods=["POST"])
+@harus_peran("admin")
+def reset_password_guru(guru_id):
+    guru = db.session.get(Pengguna, guru_id)
+    password = request.form.get("password", "")
+    if guru is None or guru.peran != "guru":
+        flash("Guru tidak ditemukan.", "galat")
+    elif len(password) < 8:
+        flash("Password minimal 8 karakter.", "galat")
+    else:
+        guru.password_hash = generate_password_hash(password)
+        db.session.commit()
+        flash("Password " + guru.nama + " diubah.", "sukses")
+    return redirect(url_for("staf.daftar_guru"))
+
+
+@staf.route("/staf/guru/<int:guru_id>/hapus", methods=["POST"])
+@harus_peran("admin")
+def hapus_guru(guru_id):
+    guru = db.session.get(Pengguna, guru_id)
+    if guru is None or guru.peran != "guru":
+        flash("Guru tidak ditemukan.", "galat")
+    elif Ujian.query.filter_by(guru_id=guru.id).first():
+        flash("Guru tidak bisa dihapus karena masih memiliki ujian.", "galat")
+    else:
+        db.session.delete(guru)
+        db.session.commit()
+        flash("Akun guru dihapus.", "sukses")
+    return redirect(url_for("staf.daftar_guru"))
+
+
+@staf.route("/staf/password", methods=["GET", "POST"])
+@harus_peran()
+def ganti_password():
+    if request.method == "POST":
+        pengguna = db.session.get(Pengguna, session["pengguna_id"])
+        if pengguna is None:
+            session.clear()
+            return redirect(url_for("staf.masuk"))
+
+        lama = request.form.get("lama", "")
+        baru = request.form.get("baru", "")
+        ulang = request.form.get("ulang", "")
+
+        if not check_password_hash(pengguna.password_hash, lama):
+            flash("Password lama salah.", "galat")
+        elif len(baru) < 8:
+            flash("Password baru minimal 8 karakter.", "galat")
+        elif baru != ulang:
+            flash("Konfirmasi password tidak sama.", "galat")
+        else:
+            pengguna.password_hash = generate_password_hash(baru)
+            db.session.commit()
+            flash("Password berhasil diubah.", "sukses")
+            return redirect(url_for("staf.beranda"))
+    return render_template("staf_password.html")

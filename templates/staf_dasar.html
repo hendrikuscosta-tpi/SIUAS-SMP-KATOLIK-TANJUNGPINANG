@@ -16,12 +16,14 @@
       </form>
     </div>
 
-    <nav class="menu">
+        <nav class="menu">
       <a href="{{ url_for('staf.beranda') }}">Beranda</a>
       {% if session["peran"] == "admin" %}
         <a href="{{ url_for('staf.daftar_mapel') }}">Mapel</a>
         <a href="{{ url_for('staf.daftar_siswa') }}">Siswa</a>
+        <a href="{{ url_for('staf.daftar_guru') }}">Guru</a>
       {% endif %}
+      <a href="{{ url_for('staf.ganti_password') }}">Ganti Password</a>
     </nav>
 
     {% for kategori, pesan in get_flashed_messages(with_categories=true) %}

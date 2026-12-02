@@ -1,0 +1,52 @@
+{% extends "staf_dasar.html" %}
+{% block judul %}Guru{% endblock %}
+{% block isi %}
+  <h1>Akun Guru</h1>
+
+  <div class="dua-kolom">
+
+    <div>
+      <h2>Tambah guru</h2>
+      <form method="post" action="{{ url_for('staf.tambah_guru') }}">
+        <label for="nama">Nama</label>
+        <input id="nama" name="nama" type="text" autocomplete="off">
+        <label for="username">Username (huruf dan angka)</label>
+        <input id="username" name="username" type="text" autocomplete="off">
+        <label for="password">Password (minimal 8 karakter)</label>
+        <input id="password" name="password" type="password" autocomplete="new-password">
+        <button type="submit">Tambah</button>
+      </form>
+    </div>
+
+    <div>
+      <h2>Daftar guru ({{ semua|length }})</h2>
+      <div class="gulir-x">
+        <table class="tabel">
+          <tr><th>Nama</th><th>Username</th><th>Ujian</th><th>Ubah password</th><th></th></tr>
+          {% for g in semua %}
+          <tr>
+            <td>{{ g.nama }}</td>
+            <td>{{ g.username }}</td>
+            <td>{{ jumlah_ujian.get(g.id, 0) }}</td>
+            <td>
+              <form method="post" action="{{ url_for('staf.reset_password_guru', guru_id=g.id) }}" class="baris-form">
+                <input name="password" type="password" placeholder="Password baru" autocomplete="new-password">
+                <button type="submit" class="sekunder kecil">Ubah</button>
+              </form>
+            </td>
+            <td>
+              <form method="post" action="{{ url_for('staf.hapus_guru', guru_id=g.id) }}"
+                    onsubmit="return confirm('Hapus akun guru ini?');">
+                <button type="submit" class="bahaya kecil">Hapus</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5">Belum ada guru.</td></tr>
+          {% endfor %}
+        </table>
+      </div>
+    </div>
+
+  </div>
+{% endblock %}

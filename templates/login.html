@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login Ujian</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="kartu">
+    <h1>Ujian Sekolah</h1>
+    <p class="sub">Masukkan NIS dan token ujian dari pengawas.</p>
+
+    <label for="nis">NIS</label>
+    <input id="nis" type="text" inputmode="numeric" autocomplete="off">
+
+    <label for="token">Token Ujian</label>
+    <input id="token" type="text" autocomplete="off" autocapitalize="characters">
+
+    <p id="pesan" class="pesan"></p>
+    <button id="tombol-masuk">Masuk</button>
+  </main>
+
+  <script src="{{ url_for('static', filename='login.js') }}"></script>
+</body>
+</html>

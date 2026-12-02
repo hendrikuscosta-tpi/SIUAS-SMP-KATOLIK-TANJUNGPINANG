@@ -1,6 +1,6 @@
 import secrets
 from datetime import datetime, timedelta
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, render_template
 from models import db, Siswa, Ujian, Sesi, Soal, Opsi, Jawaban
 
 app = Flask(__name__)
@@ -40,8 +40,13 @@ def sesi_aktif():
     return sesi, None
 
 @app.route("/")
-def beranda():
-    return "Sistem ujian berjalan!"
+def halaman_login():
+    return render_template("login.html")
+
+
+@app.route("/ujian")
+def halaman_ujian():
+    return render_template("ujian.html")
 
 
 @app.route("/api/login", methods=["POST"])

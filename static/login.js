@@ -25,6 +25,7 @@ async function masuk() {
 
     if (data.sukses) {
       sessionStorage.setItem("kode_sesi", data.kode_sesi);
+      sessionStorage.setItem("nama", data.siswa.nama);
       window.location.href = "/ujian";
     } else {
       pesan.textContent = data.pesan;

@@ -182,5 +182,9 @@ def selesai_ujian():
     db.session.commit()
     return jsonify(sukses=True, pesan="Jawabanmu sudah dikirim. Terima kasih!")
 
+@app.route("/terima-kasih")
+def halaman_terima_kasih():
+    return render_template("terima_kasih.html")
+    
 if __name__ == "__main__":
     app.run(debug=True)

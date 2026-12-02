@@ -50,3 +50,63 @@ button {
 button:disabled { background: #93b4f5; }
 
 .pesan { min-height: 1.2em; margin: 12px 0 0; color: #c0392b; }
+
+.lebar { max-width: 640px; }
+
+.bar-atas {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.bar-atas .nama { font-weight: 600; }
+.timer { font-weight: 700; font-variant-numeric: tabular-nums; color: #2563eb; }
+.timer.habis-sebentar { color: #c0392b; }
+
+.nomor-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+.nomor-grid button {
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  color: #1f2933;
+  background: #fff;
+  border: 1px solid #cbd2d9;
+}
+.nomor-grid button.terjawab { background: #d1fae5; border-color: #34d399; }
+.nomor-grid button.aktif { background: #2563eb; border-color: #2563eb; color: #fff; }
+
+.teks-soal { font-size: 1.1rem; line-height: 1.5; margin: 0 0 16px; white-space: pre-wrap; }
+.catatan { padding: 12px; background: #fff3cd; border-radius: 8px; }
+
+.opsi {
+  display: block;
+  width: 100%;
+  margin: 8px 0 0;
+  padding: 14px;
+  text-align: left;
+  font-weight: 400;
+  color: #1f2933;
+  background: #fff;
+  border: 2px solid #cbd2d9;
+}
+.opsi.dipilih { border-color: #2563eb; background: #e8f0fe; }
+
+.navigasi { display: flex; gap: 8px; margin-top: 20px; }
+.navigasi button { margin-top: 0; }
+button.sekunder { color: #2563eb; background: #fff; border: 2px solid #2563eb; }
+button.sekunder:disabled { color: #93b4f5; border-color: #93b4f5; }
+button.selesai { background: #16a34a; margin-top: 16px; }
+
+.tombol-link {
+  display: block;
+  margin-top: 16px;
+  padding: 14px;
+  text-align: center;
+  font-weight: 600;
+  text-decoration: none;
+  color: #fff;
+  background: #2563eb;
+  border-radius: 8px;
+}

@@ -4,12 +4,31 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ujian</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <main class="kartu">
-    <h1>Selamat datang</h1>
-    <p id="sapaan">Memuat...</p>
+  <main class="kartu lebar">
+    <div class="bar-atas">
+      <span class="nama" id="nama-siswa">Memuat...</span>
+      <span class="timer" id="timer">--:--</span>
+    </div>
+
+    <div class="nomor-grid" id="nomor-grid"></div>
+
+    <p class="teks-soal" id="teks-soal"></p>
+    <div id="daftar-opsi"></div>
+    <p class="catatan" id="catatan-uraian" hidden>
+      Soal uraian: jawab di kertas jawaban yang dibagikan pengawas.
+    </p>
+
+    <p class="pesan" id="pesan"></p>
+
+    <div class="navigasi">
+      <button class="sekunder" id="tombol-sebelumnya">Sebelumnya</button>
+      <button id="tombol-berikutnya">Berikutnya</button>
+    </div>
+    <button class="selesai" id="tombol-selesai">Selesai</button>
   </main>
 
   <script src="{{ url_for('static', filename='ujian.js') }}"></script>
